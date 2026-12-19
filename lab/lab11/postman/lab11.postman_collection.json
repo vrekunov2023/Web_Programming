@@ -1,0 +1,671 @@
+{
+  "info": {
+    "name": "Акустична варта — лабораторна 11",
+    "description": "Запускай за порядком. POST зберігає фактичний ID у createdSensorId. DELETE видаляє лише створений колекцією датчик. Не перезапускай сервер між CRUD-запитами.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3100",
+      "type": "string"
+    },
+    {
+      "key": "createdSensorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "initialSensors",
+      "value": "[]",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CRUD",
+      "item": [
+        {
+          "name": "01 GET — головний маршрут",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Версія лабораторної\", function () {",
+                  "  if (!pm.response.json().message.includes(\"lab 11\")) throw new Error(\"Server has not been updated to lab 11\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "02 GET — список датчиків",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Список датчиків\", function () {",
+                  "  const data = pm.response.json();",
+                  "  if (!Array.isArray(data)) throw new Error(\"Expected array\");",
+                  "  pm.collectionVariables.set(\"initialSensors\", JSON.stringify(data));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "03 GET — датчик 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"ID датчика\", function () {",
+                  "  if (pm.response.json().id !== 1) throw new Error(\"Unexpected ID\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "04 POST — створити Сенсор Парк",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 54,\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.unset(\"createdSensorId\");",
+                  "pm.test(\"Створення та збереження ID\", function () {",
+                  "  const sensor = pm.response.json();",
+                  "  if (!Number.isSafeInteger(sensor.id) || sensor.id <= 0) throw new Error(\"Invalid generated ID\");",
+                  "  if (sensor.name !== \"Сенсор Парк\" || sensor.noiseLevel !== 54 || sensor.status !== \"active\") throw new Error(\"Unexpected created data\");",
+                  "  pm.collectionVariables.set(\"createdSensorId\", String(sensor.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "05 GET — прочитати створений датчик",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/{{createdSensorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Створений датчик збережено\", function () {",
+                  "  const sensor = pm.response.json();",
+                  "  if (sensor.id !== Number(pm.collectionVariables.get(\"createdSensorId\")) || sensor.name !== \"Сенсор Парк\") throw new Error(\"Created sensor not found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "06 PUT — повністю оновити датчик",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors/{{createdSensorId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сенсор Парк Оновлений\",\n  \"district\": \"Личаківський\",\n  \"noiseLevel\": 63,\n  \"status\": \"inactive\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Оновлення всіх полів зі збереженням ID\", function () {",
+                  "  const sensor = pm.response.json();",
+                  "  if (sensor.id !== Number(pm.collectionVariables.get(\"createdSensorId\"))) throw new Error(\"ID changed\");",
+                  "  if (sensor.name !== \"Сенсор Парк Оновлений\" || sensor.district !== \"Личаківський\" || sensor.noiseLevel !== 63 || sensor.status !== \"inactive\") throw new Error(\"PUT did not replace all fields\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "07 DELETE — видалити створений датчик",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/{{createdSensorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Тіло відповіді порожнє\", function () {",
+                  "  if (pm.response.text() !== \"\") throw new Error(\"204 must not have a response body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "08 GET — перевірити видалення",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/{{createdSensorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Sensor not found\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Негативні сценарії",
+      "item": [
+        {
+          "name": "09 POST — порожня назва",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 54,\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid sensor data\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "10 POST — шум як рядок",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": \"70\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid sensor data\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "11 PUT — невідомий статус",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 54,\n  \"status\": \"unknown\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid sensor data\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "12 GET — некоректний ID abc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid sensor ID\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "13 GET — відсутній ID 999",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Sensor not found\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "14 POST — шум понад 120 дБ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 150,\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid sensor data\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "15 POST — синтаксично неправильний JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Сенсор Парк\",",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid JSON\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "16 PUT — пропущені обов’язкові поля",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noiseLevel\": 63\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Повідомлення про помилку\", function () {",
+                  "  if (pm.response.json().message !== \"Invalid sensor data\") throw new Error(\"Unexpected error message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Фільтри та статистика",
+      "item": [
+        {
+          "name": "17 GET — лише активні",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors?status=active"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Усі датчики активні\", function () {",
+                  "  const data = pm.response.json();",
+                  "  if (!Array.isArray(data) || !data.every(s => s.status === \"active\")) throw new Error(\"Filter failed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "18 GET — Галицький район",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors?district=%D0%93%D0%B0%D0%BB%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Усі датчики вибраного району\", function () {",
+                  "  const data = pm.response.json();",
+                  "  if (!Array.isArray(data) || !data.every(s => s.district === \"Галицький\")) throw new Error(\"Filter failed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "19 GET — статус і район одночасно",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors?status=active&district=%D0%93%D0%B0%D0%BB%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Обидва фільтри застосовано\", function () {",
+                  "  const data = pm.response.json();",
+                  "  if (!Array.isArray(data) || !data.every(s => s.status === \"active\" && s.district === \"Галицький\")) throw new Error(\"Combined filter failed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "20 GET — статистика",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensors/stats"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Статистика відповідає списку\", function () {",
+                  "  const stats = pm.response.json();",
+                  "  const initial = JSON.parse(pm.collectionVariables.get(\"initialSensors\") || \"[]\");",
+                  "  const active = initial.filter(s => s.status === \"active\").length;",
+                  "  const inactive = initial.filter(s => s.status === \"inactive\").length;",
+                  "  const sum = initial.reduce((value, s) => value + s.noiseLevel, 0);",
+                  "  const average = initial.length ? Number((sum / initial.length).toFixed(2)) : 0;",
+                  "  if (stats.total !== initial.length || stats.active !== active || stats.inactive !== inactive || stats.averageNoiseLevel !== average) throw new Error(\"Unexpected statistics; run collection in order on one uninterrupted server process\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}

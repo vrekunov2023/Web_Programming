@@ -1,0 +1,39 @@
+тЦ╢ REST API: CRUD, validation, filters and statistics
+  тЬФ Root (49.421ms)
+  тЬФ Initial list (11.027ms)
+  тЬФ Read ID 1 (2.8639ms)
+  тЬФ Initial statistics (3.7856ms)
+  тЬФ Status filter (4.8931ms)
+  тЬФ District filter (4.1817ms)
+  тЬФ Combined filters (1.9454ms)
+  тЬФ No matches (2.5842ms)
+  тЬФ Create; server ID; trim strings (16.7157ms)
+  тЬФ Read created sensor (2.1297ms)
+  тЬФ Full replacement; unchanged ID (6.3965ms)
+  тЬФ Empty name (2.0784ms)
+  тЬФ Noise string (2.5069ms)
+  тЬФ Noise too high (1.7339ms)
+  тЬФ Noise negative (1.4833ms)
+  тЬФ Unknown status (1.4097ms)
+  тЬФ Empty district (1.7664ms)
+  тЬФ PUT invalid status (5.9887ms)
+  тЬФ PUT requires all fields (1.5133ms)
+  тЬФ Invalid JSON (1.8278ms)
+  тЬФ Array body (1.1739ms)
+  тЬФ Invalid ID (0.9996ms)
+  тЬФ Zero ID (1.0195ms)
+  тЬФ Missing ID (1.0164ms)
+  тЬФ Unknown route (1.1727ms)
+  тЬФ Delete with empty response (2.437ms)
+  тЬФ Read deleted sensor (3.5809ms)
+  тЬФ Never reuse issued ID (1.2364ms)
+  тЬФ Empty statistics (1.0408ms)
+тЬФ REST API: CRUD, validation, filters and statistics (164.635ms)
+тД╣ tests 30
+тД╣ suites 0
+тД╣ pass 30
+тД╣ fail 0
+тД╣ cancelled 0
+тД╣ skipped 0
+тД╣ todo 0
+тД╣ duration_ms 474.2219
