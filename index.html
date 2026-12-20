@@ -330,6 +330,11 @@ const labs = [
   title: "Операції CRUD та пошук даних з використанням агрегацій в MongoDB",
   desc: "CRUD-операції, валідація даних",
   report: "https://github.com/vrekunov2023/Web_Programming/blob/main/lab/lab12/report/report.md"
+},
+  {
+  title: "MongoDB: CRUD та агрегації",
+  desc: "MongoDB Atlas і Mongoose: пошук, фільтрація, сортування, пагінація та статистика датчиків.",
+  report: "https://github.com/vrekunov2023/Web_Programming/blob/main/lab/lab12/report/report.md"
 }
 ];
 
@@ -379,11 +384,16 @@ labs.forEach((lab, i) => {
   a.textContent = 'Відкрити звіт';
   openInNewTab(a);
 
+  links.append(a);
+
+if (lab.page) {
   const b = document.createElement('a');
   b.className = 'btn ghost';
   b.href = lab.page;
   b.textContent = 'Переглянути сторінку';
   openInNewTab(b);
+  links.append(b);
+}
 
   links.append(a, b);
   tile.append(h2, p, links);
