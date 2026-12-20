@@ -1,0 +1,102 @@
+@host = http://localhost:3000
+@base = {{host}}/api/sensors
+
+### Create temporary sensor
+# @name created
+POST {{base}}
+Content-Type: application/json
+
+{"name":"Demo-test","location":"Львів","district":"Центральний","batteryLevel":50,"noiseLevel":45,"status":"active","isOnline":true}
+
+### Copy returned _id automatically in REST Client
+@id = {{created.response.body.$._id}}
+
+### Get
+GET {{base}}/{{id}}
+
+### Update (partial, legacy PUT)
+PUT {{base}}/{{id}}
+Content-Type: application/json
+
+{"batteryLevel":75}
+
+### Delete only temporary sensor
+DELETE {{base}}/{{id}}
+
+### List
+GET {{base}}
+
+###
+GET {{base}}?status=active
+
+###
+GET {{base}}?location=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2
+
+###
+GET {{base}}?minBattery=20&maxBattery=80
+
+###
+GET {{base}}?search=Sensor
+
+###
+GET {{base}}?isOnline=true
+
+###
+GET {{base}}?sort=batteryLevel&order=asc
+
+###
+GET {{base}}?sort=noiseLevel&order=desc
+
+###
+GET {{base}}?page=2&limit=10
+
+###
+GET {{base}}/statistics/summary
+
+###
+GET {{base}}/statistics/by-location
+
+###
+GET {{base}}/statistics/by-status
+
+###
+GET {{base}}/statistics/low-battery
+
+###
+GET {{base}}/statistics/top-noise?limit=5
+
+###
+GET {{base}}/search?location=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2&minNoise=40&page=1&limit=5
+
+###
+GET {{base}}?page=0
+
+###
+GET {{base}}/invalid
+
+###
+GET {{base}}/000000000000000000000000
+
+### Invalid data
+POST {{base}}
+Content-Type: application/json
+
+{"name":"Invalid","location":"Львів","batteryLevel":101,"noiseLevel":42}
+
+### Wrong type
+POST {{base}}
+Content-Type: application/json
+
+{"name":"Invalid","location":"Львів","batteryLevel":"50","noiseLevel":42}
+
+### Search with no matching records (empty data, total 0)
+GET {{base}}/search?search=not-existing-123456&page=1&limit=5
+
+### Invalid search range
+GET {{base}}/search?minBattery=90&maxBattery=10
+
+### Invalid limit
+GET {{base}}/statistics/top-noise?limit=101
+
+### Health (change host for Render)
+GET {{host}}/health
