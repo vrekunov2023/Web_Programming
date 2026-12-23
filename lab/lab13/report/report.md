@@ -86,6 +86,10 @@ Network підтверджує DELETE тестового датчика зі с�
 
 ![Стан після очищення](screenshots/12-final-30.jpg)
 
+**Розгорнутий frontend:** https://acoustic-watch-frontend-xi90.onrender.com/
+
+**Backend API:** https://acoustic-watch-server-vadym.onrender.com/api/sensors
+
 ## Висновок
 
 Підтверджено роботу Angular із серверним API: POST 201, PATCH 200, DELETE 204, збереження запису після перезавантаження, пошук, перевірку діапазону заряду, сортування, пагінацію та оновлення загальної статистики. Після очищення тестових даних колекція знову містить 30 датчиків.
